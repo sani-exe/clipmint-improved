@@ -6,7 +6,7 @@
 Long video in. Captioned, reframed, vertical clips out.</p>
 
 <p align="center">
-  <a href="https://bennettc1213.github.io/clipmint-app/"><b>Open Clipmint in your browser</b></a>
+  <a href="https://sani-exe.github.io/clipmint-improved/"><b>Open Clipmint in your browser</b></a>
 </p>
 
 ## What it does

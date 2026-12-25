@@ -1,6 +1,6 @@
 name: Deploy web app to GitHub Pages
 # Publishes web/ to the gh-pages branch, which GitHub Pages serves at
-# https://bennettc1213.github.io/clipmint-app/
+# https://sani-exe.github.io/clipmint-improved/
 on:
   push:
     branches: [main]
