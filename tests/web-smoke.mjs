@@ -1,11 +1,11 @@
-// Browser end-to-end test: node tests/web-smoke.mjs <url> <chromium|firefox|webkit> [device name]
-import { chromium, firefox, webkit, devices } from 'playwright';
+// Browser end-to-end test: node tests/web-smoke.mjs <url> <chromium|firefox|webkit>
+import { chromium, firefox, webkit } from 'playwright';
 import path from 'node:path';
-const [url, engine = 'chromium', device] = process.argv.slice(2);
+const [url, engine = 'chromium'] = process.argv.slice(2);
 const video = path.resolve(process.env.CLIPMINT_VIDEO || 'tests/fixture.mp4');
 const t0 = Date.now(), T = () => ((Date.now() - t0) / 1000).toFixed(1) + 's';
 const browser = await { chromium, firefox, webkit }[engine].launch(engine === 'chromium' ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {});
-const ctx = await browser.newContext(device ? { ...devices[device] } : { viewport: { width: 1400, height: 900 } });
+const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -34,8 +34,8 @@ try {
   console.log(T(), 'export:', why);
   ok = parseFloat((why.match(/([\d.]+) MB/) || [])[1] || '0') > 0.05;
 } catch (e) { why = String(e.message || e).split('\n')[0]; }
-await page.screenshot({ path: `shot-${engine}${device ? '-' + device.replace(/\W+/g, '_') : ''}.png` }).catch(() => {});
-console.log(ok ? 'PASS' : 'FAIL', engine, device || 'desktop', '-', why);
+await page.screenshot({ path: `shot-${engine}.png` }).catch(() => {});
+console.log(ok ? 'PASS' : 'FAIL', engine, '-', why);
 if (errors.length) console.log('page errors:', errors.slice(0, 12));
 await browser.close();
 process.exit(ok ? 0 : 1);

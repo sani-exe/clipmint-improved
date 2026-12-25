@@ -33,7 +33,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- Claude availability ---------- */
 let sampleFn = null, downloads = null;
-// Standalone mode (GitHub Pages, desktop app, local server): no Claude artifact runtime, so AI runs on the
+// Standalone mode (GitHub Pages or a local web server): no Claude artifact runtime, so AI runs on the
 // viewer's own API key (free Groq/Gemini tiers work) and files save through a normal browser download.
 const STANDALONE = !window.claude;
 const AI_PROVIDERS = {
@@ -134,34 +134,6 @@ zone.onclick = () => $('file').click();
 zone.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
 $('file').onchange = (e) => e.target.files[0] && pickFile(e.target.files[0]);
 
-/* ---------- paste a link (desktop app: downloads with yt-dlp on this computer) ---------- */
-(() => {
-  const D = window.clipmintDesktop, row = $('linkRow'); if (!row) return;
-  const msg = $('linkMsg'), txt = $('linkTxt'), bar = $('linkBar');
-  const show = (t, p, err) => { msg.hidden = false; msg.classList.toggle('err', !!err); txt.textContent = t; if (p != null) bar.style.width = Math.round(p * 100) + '%'; $('linkCancel').hidden = !!err || p === 1; };
-  if (!D || !D.links) {
-    row.classList.add('off');
-    $('linkNote').innerHTML = '';
-    $('linkNote').append('Pasting links works in the ', Object.assign(el('a', '', 'Clipmint desktop app'), { href: 'https://github.com/bennettc1213/clipmint-app#get-clipmint', target: '_blank', rel: 'noopener' }), '. Here, drop the video file instead.');
-    $('linkGo').onclick = () => show('Links need the desktop app (browsers can’t download from YouTube or Twitch). Drop the video file here instead.', 0, true);
-    return;
-  }
-  let busy = false;
-  D.onLinkProgress(({ msg: m, p }) => { if (busy) show(m, p); });
-  const go = async () => {
-    const url = $('linkUrl').value.trim();
-    if (!url) { $('linkUrl').focus(); return; }
-    if (busy) return; busy = true; $('linkGo').disabled = true;
-    show('Starting…', 0);
-    const r = await D.fetchLink(url, $('linkQ').value);
-    busy = false; $('linkGo').disabled = false;
-    if (r.ok) { show(`Ready: ${r.title || 'video'} — press Get clips`, 1); $('linkUrl').value = ''; window.CM?.toast('Video downloaded', 'ok'); }
-    else show(r.error, null, true);
-  };
-  $('linkGo').onclick = go;
-  $('linkUrl').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
-  $('linkCancel').onclick = () => D.cancelLink();
-})();
 ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) pickFile(f); });
@@ -251,7 +223,6 @@ function startOver() {
   S.file = null; S.url = ''; S.duration = 0;
   ['vA', 'vP'].forEach((id) => { const v = $(id); v.removeAttribute('src'); v.load(); });
   zone.innerHTML = ZONE_HTML; $('file').value = ''; $('goBtn').disabled = true;
-  const lm = $('linkMsg'); if (lm) lm.hidden = true;
   $('results').hidden = true; $('work').hidden = true; $('home').hidden = false; $('newBtn').hidden = true;
   try { go('create'); } catch {}
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1627,21 +1598,13 @@ async function exportHQ(c, batch) {
   renderAt(c.start);
   return { blob: lastBlob, name: lastName };
 }
-// desktop app and web version: save the file as soon as it's rendered (no extra click)
+// Save the file as soon as it is rendered in the browser (no extra click).
 async function autoSave(name, blob) {
   try {
     await downloads.save({ filename: name, data: blob });
-    if (window.clipmintDesktop?.onSaved) $('eSaveNote').textContent = 'Saving to Downloads › Clipmint…';
-    else { $('eSaveNote').textContent = 'Downloaded — check your Downloads folder.'; window.CM?.toast('Clip downloaded', 'ok'); }
+    $('eSaveNote').textContent = 'Downloaded — check your Downloads folder.';
+    window.CM?.toast('Clip downloaded', 'ok');
   } catch (e) { $('eSaveNote').textContent = 'Could not save automatically — use “Save to device”.'; }
-}
-if (window.clipmintDesktop?.onSaved) {
-  window.clipmintDesktop.onSaved(({ path, name }) => {
-    const n = $('eSaveNote'); n.innerHTML = '';
-    n.append(`Saved to Downloads › Clipmint › ${name} `);
-    const b = el('button', 'mini', 'Show in folder'); b.onclick = () => window.clipmintDesktop.showItem(path); n.append(b);
-    window.CM?.toast('Saved to Downloads › Clipmint', 'ok');
-  });
 }
 $('eExport').onclick = () => exportClip();
 $('eSave').onclick = async () => {
@@ -2011,7 +1974,7 @@ $('batchGo').onclick = async () => {
     else em.textContent = 'ready';
   }
   $('editor').hidden = true; document.body.style.overflow = '';
-  $('batchTitle').textContent = STANDALONE && downloads ? `${out.length} clips saved${window.clipmintDesktop ? ' to Downloads › Clipmint' : ' to your Downloads folder'}` : `${out.length} clips ready`; toast(`${out.length} clips rendered`);
+  $('batchTitle').textContent = STANDALONE && downloads ? `${out.length} clips saved to your Downloads folder` : `${out.length} clips ready`; toast(`${out.length} clips rendered`);
   renderGrid();
 };
 $('batchClose').onclick = () => $('batch').hidden = true;

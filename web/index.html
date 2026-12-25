@@ -150,13 +150,6 @@ header nav.mainnav{margin-left:28px;gap:2px;position:relative;overflow-x:auto;sc
     <div class="zone" id="zone" tabindex="0" role="button" aria-label="Choose a video">
       <div id="zoneTxt"><div class="ic"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#e8ece9" stroke-width="1.5"><path d="M9 13V3M4.5 7.5 9 3l4.5 4.5M3 15h12"/></svg></div><b>Drop a video</b><small>or click to browse · MP4, MOV, WebM · never leaves your device</small></div>
     </div>
-    <div class="linkrow" id="linkRow">
-      <div class="lr-in"><input id="linkUrl" type="url" inputmode="url" placeholder="…or paste a YouTube or Twitch link" aria-label="Video link" autocomplete="off" spellcheck="false">
-        <select id="linkQ" data-ui="native" aria-label="Quality"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="best">Best</option></select>
-        <button type="button" id="linkGo">Get video</button></div>
-      <div class="lr-msg" id="linkMsg" hidden><i class="lr-bar"><u id="linkBar"></u></i><span id="linkTxt"></span><button type="button" class="linkbtn" id="linkCancel">Cancel</button></div>
-      <small class="lr-note" id="linkNote">Only use videos you own or have permission to clip.</small>
-    </div>
     <input type="file" id="file" accept="video/*,audio/*" hidden>
     <input type="file" id="srt" accept=".srt,.vtt,text/vtt" hidden>
     <div class="opts">

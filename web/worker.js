@@ -11,7 +11,7 @@ env.backends.onnx.wasm.wasmPaths = {
   mjs: base + 'ort/ort-wasm-simd-threaded.mjs',
   wasm: base + 'ort/ort-wasm-simd-threaded.wasm',
 };
-// multi-threaded speech model when the page is cross-origin isolated (desktop app); single thread otherwise
+// Multi-threaded speech model when the page is cross-origin isolated; single thread otherwise.
 env.backends.onnx.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1;
 // serve packed model weights (stored as text parts) through transformers' fetch
 const baseFetch = env.fetch || fetch;
