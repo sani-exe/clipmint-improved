@@ -88,6 +88,7 @@ header nav.mainnav{margin-left:28px;gap:2px;position:relative;overflow-x:auto;sc
 .mainnav button:disabled{opacity:.35;cursor:not-allowed}
 .mainnav .nind{position:absolute;top:50%;height:36px;transform:translateY(-50%);border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);transition:left .45s var(--ease),width .45s var(--ease);pointer-events:none}
 @media(max-width:1100px){header .wrap{height:auto;padding-block:8px;flex-wrap:wrap}header nav.mainnav{order:3;margin-left:0;width:100%}}
+@media(max-width:600px){header nav.mainnav{flex:0 0 100%;max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.mainnav button{flex:0 0 auto;padding-inline:10px;font-size:13px}}
 .status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);border:0;background:none;min-height:36px;padding:0 6px}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 var(--mint);animation:ping 2.4s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--mint) 60%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
